@@ -23,6 +23,11 @@ When I went through the awesome-claude-code-mods list in early October there wer
 - Zero model tokens, unless a model call actually earns its place.
 
 ## Install
+In Claude Code:
+```
+/plugin install mod-builder --marketplace noeltock/mod-builder
+```
+Or copy the skill:
 ```
 git clone https://github.com/noeltock/mod-builder.git
 cp -r mod-builder/skills/mod-builder ~/.claude/skills/
