@@ -34,7 +34,8 @@ Each was a correction in a real build. Build to these without asking; depart onl
 |---|---|
 | Event names, `$` methods, element props, types | Load the built-in **`plugin-authoring`** skill first, every time. It starts the hot-reload watch and names the folder to write to. |
 | Colour, type, spacing, layout, motion | [references/design.md](references/design.md) |
-| Recipes: band, table, ring, animated SVG, Client, Raster, triggers, page detection, model fork | [references/patterns.md](references/patterns.md) |
+| Recipes: band, table, progress, ring, animated SVG, Client, Raster, triggers, guards, page detection, model fork | [references/patterns.md](references/patterns.md) |
+| A theme (colours, backdrop, sound) | `look.md` in `plugin-authoring`, then [design.md](references/design.md#themes-are-a-different-job) |
 | It renders wrong, blinks, is white, is blocked, or tests won't run | [references/gotchas.md](references/gotchas.md) |
 | Which existing mod to read first | [references/exemplars.md](references/exemplars.md) |
 
@@ -53,7 +54,7 @@ Each was a correction in a real build. Build to these without asking; depart onl
 7. **Ship.** Repo with `.claude-plugin/marketplace.json`; install with `/plugin marketplace add <owner/repo>` then `/plugin install <name>@<marketplace>`. A short README: what it does, triggers, commands, known issues. Resolve machine paths from `PATH`.
 
 ## Key principles
-- **Native beats clever.** Theme keys and `dimColor`/`bold`, no painted backgrounds. In the band draw only your own row; at every other site keep what was there (`await next(e)`). If it looks injected, it is wrong.
+- **Native beats clever.** Theme keys, `dimColor` and `weight`, no painted backgrounds. In the band draw only your own row; at every other site keep what was there (`await next(e)`). If it looks injected, it is wrong.
 - **Colour lives in one place per row** (a ring, a pill, a dot); values stay default text.
 - **Animate inside the drawing, never by redrawing.** A self-animating SVG with a stable source, or a `Client` with its own clock.
 - **Zero tokens by default.** Deterministic signals before `$.model`; when a model call earns its place, `$.model.fork` and clean the output.

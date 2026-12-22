@@ -36,17 +36,31 @@ const draw = (r: Row, action: RenderElement | null, key = r.key) => (
 ```
 `span` = the score columns' total width, so the bar keeps one width and the SVG source stays stable. Collapsed view = `draw(rows[0], toggle)`; expanded = header row + `rows.map(draw)`. Don't reach into a built element's `props.children`: element objects aren't shaped for it.
 
+## Progress, without drawing it yourself
+```tsx
+<Progress label="Build" value={done} max={total} valueText={`${done} of ${total}`} />
+```
+One tree works on every surface. Leave `value` out while the end is unknown. It's for a task moving toward done; for a level (usage against a limit) use a ring or a bar of Boxes. Reach for an SVG bar only when the design needs motion this can't do. Not available inside a `Client`.
+
+## A whole row as one press
+```tsx
+<Button key={row.id} plain onPress={() => open(row)}>
+  <Text weight="semibold">{row.name}</Text> <Text dimColor tabular>{row.age}</Text>
+</Button>
+```
+2.1.295+. Give every Button in a list its own `key`: it defaults to the label, and two that share one can't be told apart after a redraw.
+
 ## Metric with ring (wavy-usage)
 ```tsx
 <Box flexDirection="row" gap={1} alignItems="center">
   <Svg source={ringSvg(pct, color, 36)} alt={`${label} ${value}`} width={36} height={36} />
-  <Box flexDirection="column"><Text dimColor>{label}</Text><Text bold>{value}</Text></Box>
+  <Box flexDirection="column"><Text dimColor>{label}</Text><Text weight="semibold" tabular>{value}</Text></Box>
 </Box>
 ```
 Ring: track circle stroke `#888780` opacity 0.3, arc in the state colour with `stroke-dasharray` and `rotate(-90)`.
 
 ## Self-animating SVG (smooth motion on desktop)
-- `isInteractive` on the `Svg` (otherwise it's a static image and SMIL/CSS don't run).
+- `isInteractive` on the `Svg` (on desktop it's otherwise a static image). VS Code ignores the prop and always draws an image: animation can run, hover and tooltips can't.
 - Put `<style>:root{color-scheme:light dark}</style>` first in the SVG, or Chromium paints the sandboxed frame white on dark themes.
 - Build the source once per phase from inputs that don't change during the phase (phase index, estimate), never from `now`. And don't redraw the band at all during the phase: on the desktop any redraw reloads the frame (blank plus restart), even when the source is identical. Countdowns and stage words go inside an SVG as scheduled SMIL text.
 - Give it a fixed width from the layout, never from a label or counter.
@@ -69,7 +83,7 @@ export default function Band(props: Props, surface: ClientSurface<State>) {
 }
 // register: <Client key={`band:${runId}`} module="./band.tsx" width={…} height={rows} props={…} />
 ```
-`module` must be a string literal. Key it per run, so it mounts once and isn't restarted by unrelated redraws. Client elements are Box/Text/Button/Input/Select/Link/Code/Markdown: no Svg or Raster. No mods API inside; talk through `surface.post` and `ui.message`.
+`module` must be a string literal. Key it per run, so it mounts once and isn't restarted by unrelated redraws. Client elements are Box/Text/Button/Input/Select/Link/Code/Markdown: no Svg, Raster, Image or Progress. No mods API inside; talk through `surface.post` and `ui.message`.
 
 ## Terminal grid (Raster)
 Pack `[codepoint, fg, bg]` triples as uint32 to base64; background `0x01000000` uses the terminal's own. Repaint in place with `$.ui.blit({ requestId, key, cells })` from a `$.clock.every` that runs only while something is moving; cancel it when idle.

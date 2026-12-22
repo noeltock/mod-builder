@@ -4,9 +4,9 @@ Counts below are out of 224 UI-drawing mods scanned in October 2026, alongside A
 
 ## What native looks like
 Anthropic's own (`diff`, `next-steps`, Token Weather, Blast Radius, Replay Theater) share one register:
-- **Text is the app's.** No custom fonts (Text has no font or size prop). `bold` for the thing (a file name, a value), `dimColor` for everything around it (labels, asides, ages, hints). `dimColor` appears in 191/224 UI mods; it is the main tool.
+- **Text is the app's.** No custom fonts. `weight="semibold"` for the thing (a file name, a value; `bold` still works but is deprecated), `dimColor` for everything around it (labels, asides, ages, hints). `dimColor` appears in 191/224 UI mods; it is the main tool.
 - **Colour comes from the theme**, by key: `success`, `warning`, `error`, `inactive`, `permission`, `claude`, `subtle`, `suggestion`, `text`. Raw hex in Text is how mods end up looking pasted in (60/224 do it; none of the first-party ones do).
-- **No painted backgrounds or borders.** The band and pane are already containers. A `Box backgroundColor` reads as a box inside a box (47/224 do it; the polished ones don't).
+- **No painted backgrounds or borders in a band or pane.** The band and pane are already containers. A `Box backgroundColor` reads as a box inside a box (47/224 do it; the polished ones don't). One exception: on mobile, a border or background on the Box holding a `ToolUse` row is how you ask for a card, worth it for a chart or report people should see without a tap.
 - **Your row only.** Since 2.1.323 `AbovePrompt` is asked once per mod: return your own row, or `next(e)` to draw nothing. Other mods' rows are stacked for you (`AbovePromptList` orders or hides them), so don't nest `await next(e)` in the band. Rows share one height limit, so stay short. Everywhere else (`SessionMode`, `ToolUse`, messages) there is one drawing: keep `await next(e)` in your tree or you erase what was there.
 - **Quiet controls.** `Button plain` (often `dimColor`), with `hotkey` digits for choices ("1/2/3, 0 dismiss" in next-steps). Two mods claiming one hotkey means it presses neither, so every action needs a clickable label too. The row's name is the link; no separate "Open" column.
 - **No product name on screen.** Not the mod's own name, not "Scores are…". Column headers or nothing.
@@ -52,13 +52,15 @@ Every jump is the layout changing under the user: a pill widening with its label
 - Errors and failures are grey (`dimColor`), never red. Red is for a state the source itself calls bad.
 - Links stay in the text colour (underlined), not link blue.
 - Short units: `6d ago` → `6d`, `this week` → `wk`. Drop a qualifier once it's implied (show `13 in 7d` once, then bare numbers).
-- Numbers right-aligned, groups equidistant.
+- Numbers right-aligned, groups equidistant, with `tabular` on any number that changes or stacks.
+- `size` runs from `caption` to `title`; leave most text at the default. The terminal ignores `size`, `mono` and `tabular`; VS Code does too. All four `Text` props need 2.1.299+.
 
 ## Layout
 - **Band row:** `Box flexDirection="row" gap={2} alignItems="center"`, content, `<Box flexGrow={1} />`, then the quiet control on the right.
-- **Metrics (desktop):** an icon or ring at about twice the text height (36-44px; the icon grows because text can't), then a column of dim label over bold value (wavy-usage). Spread with `gap={2..3}`, not `space-between` over the whole width.
+- **Metrics (desktop):** an icon or ring at about twice the text height (36-44px), then a column of dim label over semibold value (wavy-usage). Spread with `gap={2..3}`, not `space-between` over the whole width.
 - **Tables:** fixed widths for every numeric column, `columnGap={2}`, right-aligned numbers (`justifyContent="flex-end"`), the name column `flexGrow={1}` with `wrap="truncate-end"` (or `truncate-start` for paths, as diff does), `rowGap={1}` between rows, padding around the block. Every row type (running, queued, done, failed) uses the same columns, so they align.
-- **Truncation, not overflow.** Cut from the side that loses least: paths from the start, sentences from the end.
+- **Truncation, not overflow.** Cut from the side that loses least: paths from the start, sentences from the end. Desktop and VS Code may cut at the end whatever you ask for, so shorten a path in code when its tail matters.
+- **Wide tables:** `<Box overflowX="scroll">` around one `Text` per row (2.1.326+) keeps rows lined up; desktop and mobile slide sideways, terminal and VS Code cut.
 - **Width:** size to `e.props.bodyColumns` (the band's real width; narrower when a pane is docked). Drop columns from the right as it shrinks; don't wrap rows.
 
 ## Colour inside drawings (Svg)
@@ -67,13 +69,19 @@ An Svg is an isolated image with no theme variables. Use mid tones that read on 
 ## Motion
 - **One moving thing.** A pill gliding, a ring filling, a dither shimmering. Never redraw the whole row to animate.
 - **Smooth means the renderer animates**, not you: SMIL/CSS inside an `isInteractive` Svg, or a `Client` module with its own `surface.every` clock. Hook-driven frames (`$.clock.every` plus `invalidate`) step visibly, and on the desktop any band redraw reloads every animated Svg in it.
+- **Respect the viewer.** In a `Client`, hold a still frame when `surface.isMotionReduced` and skip ticks when `surface.isWindowFocused` is false; timers keep running either way.
 - **Progress honesty:** estimate from history (median of recent durations), creep to about 95%, snap to done when the real result lands.
 - **Respect the shape of states:** queued (dim text in the bar's column) → running (the bar) → done (the result row in the same place) → failed (dim `✕ short cause`, never red text; full message in a log).
 
 ## Terminal vs desktop
 - Terminal draws whole character cells: no rounded corners, no sub-cell detail except through glyphs (quadrant blocks `▘▝▀▖▌▞▛▗▚▐▜▄▙▟█`, braille, `█░` meters). `Raster` for grids (repaint with `$.ui.blit`), background `0x01000000` (the terminal's own) so it never paints a box.
 - Desktop draws real layout plus `Svg` (and `Client`). The polished look lives here; design it first when the user works in the app, then make the terminal a faithful text version.
-- Elements per surface: terminal has `Raster`, `Image`, `Client`; desktop has `Svg`, `Client`; vscode and mobile have `Svg` but no `Client`. Branch on `e.surface`.
+- Elements per surface: all four have `Box`, `Text`, `Button`, `Input`, `Select`, `Link`, `Code`, `Markdown`, `Progress` and `Image`. Terminal adds `Client` and `Raster` (no `Svg`); desktop adds `Svg`, `Client` and `Shader`; VS Code adds `Svg`; mobile adds `Svg` and `Shader`. `Shader` is for theme backdrops only. Branch on `e.surface`.
+- `Image` draws its `alt` in VS Code and mobile. A mobile app may show nothing for `Input` or `Select`, so don't depend on them there.
+- VS Code ignores Button hotkeys and `isInteractive`, and labels each drawing with the plugin's name. Visible labels, no hover-only information.
+
+## Themes are a different job
+"Make Claude look like X" is `$.theme.set({ colors, backdrop, sound, style })`, not a band with painted boxes. It restyles the desktop and mobile apps (row style and sound are desktop only); the terminal and editors draw none of it. The no-hex, no-background rules above are for what `ui.render` draws, not for themes. Read `look.md` in the `plugin-authoring` skill first, generate colours with its `makeColors` helper, send everything in one `set` from `session.start`, and have the user check light and dark.
 
 ## Self-check before showing the user
 - Any hex text, painted background, mod name or explanatory sentence? Remove.

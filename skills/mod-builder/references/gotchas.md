@@ -3,6 +3,8 @@
 Each one cost a round of screenshots or a broken session.
 
 ## Animated SVG on the desktop
+Observed on 2.1.287/288 and not re-tested since; the 2.1.354 docs neither confirm nor contradict most of it.
+
 | Symptom | Cause | Fix |
 |---|---|---|
 | Animated bar is a white box | An `isInteractive` Svg draws in a sandboxed frame; Chromium paints it white when its colour scheme differs from the app's | `<style>:root{color-scheme:light dark}</style>` first in the SVG. Reproduce with `scripts/svg-check.sh` |
@@ -16,7 +18,7 @@ Each one cost a round of screenshots or a broken session.
 ## Layout and text
 | Symptom | Cause | Fix |
 |---|---|---|
-| Mod looks "injected" | Painted `backgroundColor`, hex text, emoji, the mod's name as a label | Theme keys + `dimColor`/`bold`, no backgrounds, no name ([design.md](design.md)) |
+| Mod looks "injected" | Painted `backgroundColor`, hex text, emoji, the mod's name as a label | Theme keys + `dimColor`/`weight`, no backgrounds, no name ([design.md](design.md)) |
 | Band's top is cut off; updates look like full refreshes | A tree taller than `maxRows` scrolls inside `scroll.bodyRows`, and desktop Svg rows sit taller than text rows | Fit under `min(maxRows, scroll.bodyRows) - 1`, count an Svg row as more than one, "+N more" for the rest |
 | A link shows as plain text | A blank or refused `href`. The terminal keeps http links; outside it only https is safe to rely on. (Older builds refused the whole tree instead) | Use https links; fall back to Text on purpose, not by accident |
 | Your row vanishes | Its tree doesn't validate (an element or prop this surface or build lacks), so that hook is skipped alone. If it throws while the terminal draws it, the whole band empties | Read the reason: `<plugin>: ui.render hook skipped: …` in the transcript while hot-reloading, else `claude --debug`. Give a hook that uses newer props a `.catch` that draws without them |
