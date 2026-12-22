@@ -53,7 +53,7 @@ Each was a correction in a real build. Build to these without asking; depart onl
 7. **Ship.** Repo with `.claude-plugin/marketplace.json`; install with `/plugin marketplace add <owner/repo>` then `/plugin install <name>@<marketplace>`. A short README: what it does, triggers, commands, known issues. Resolve machine paths from `PATH`.
 
 ## Key principles
-- **Native beats clever.** Theme keys and `dimColor`/`bold`, no painted backgrounds, other mods' content (`await next(e)`) kept. If it looks injected, it is wrong.
+- **Native beats clever.** Theme keys and `dimColor`/`bold`, no painted backgrounds. In the band draw only your own row; at every other site keep what was there (`await next(e)`). If it looks injected, it is wrong.
 - **Colour lives in one place per row** (a ring, a pill, a dot); values stay default text.
 - **Animate inside the drawing, never by redrawing.** A self-animating SVG with a stable source, or a `Client` with its own clock.
 - **Zero tokens by default.** Deterministic signals before `$.model`; when a model call earns its place, `$.model.fork` and clean the output.

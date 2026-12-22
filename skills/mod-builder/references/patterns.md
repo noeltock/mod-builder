@@ -5,13 +5,11 @@ Each is a working idiom from a shipped mod. Check every prop against `plugin-aut
 ## Band that appears only with something to say (next-steps)
 ```tsx
 on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-  const below = await next(e).catch(() => null)      // other mods; .catch: tests have nothing beneath
-  if (e.props.hasSurvey || e.props.isWorking || view.kind === 'hidden') return below
+  // The band is one row per mod (2.1.323+): draw yours, or pass. Other mods' rows are not yours to keep.
+  if (e.props.hasSurvey || e.props.isWorking || view.kind === 'hidden') return next(e)
   const { Box, Text, Button } = $.ui.resolve(e)
   return (
     <Box flexDirection="column">
-      {below}
-      <Box marginTop={1} />
       <Text dimColor>next:</Text>
       {items.map((it, i) => (
         <Box key={`s${i}`} marginLeft={2}>

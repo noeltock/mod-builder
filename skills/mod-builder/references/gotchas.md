@@ -18,9 +18,10 @@ Each one cost a round of screenshots or a broken session.
 |---|---|---|
 | Mod looks "injected" | Painted `backgroundColor`, hex text, emoji, the mod's name as a label | Theme keys + `dimColor`/`bold`, no backgrounds, no name ([design.md](design.md)) |
 | Band's top is cut off; updates look like full refreshes | A tree taller than `maxRows` scrolls inside `scroll.bodyRows`, and desktop Svg rows sit taller than text rows | Fit under `min(maxRows, scroll.bodyRows) - 1`, count an Svg row as more than one, "+N more" for the rest |
-| The whole band vanishes; "Link href must be a non-empty string" | One bad `Link` (empty, non-canonical, not https; http only for localhost) makes the engine refuse the entire tree | Render a Link only when `new URL(href).href === href` and it is https or localhost; plain Text otherwise |
+| A link shows as plain text | A blank or refused `href`. The terminal keeps http links; outside it only https is safe to rely on. (Older builds refused the whole tree instead) | Use https links; fall back to Text on purpose, not by accident |
+| Your row vanishes | Its tree doesn't validate (an element or prop this surface or build lacks), so that hook is skipped alone. If it throws while the terminal draws it, the whole band empties | Read the reason: `<plugin>: ui.render hook skipped: …` in the transcript while hot-reloading, else `claude --debug`. Give a hook that uses newer props a `.catch` that draws without them |
 | Escape codes or newlines break a terminal row | Third-party text (PR titles, API fields) drawn as-is | Clean every outside string: C0, DEL and C1 controls to a space, collapse whitespace |
-| A `[-]` overlaps the end of the terminal band | The engine draws its own band control top-right | `paddingRight={4}` on terminal band content |
+| A `[-]` overlaps the end of the terminal band | Fixed in 2.1.289 | Size to `e.props.bodyColumns`, which already leaves room for it; remove any `paddingRight={4}` workaround |
 | A `▾`/`▴` Button shows as `[-]` in the terminal | The terminal can't draw that glyph as a label | Words in the terminal (`more`/`less`), glyphs on desktop |
 | A `v:[-]` hint line appears above the band | A band Button with a `hotkey` | No hotkey on band toggles |
 | Labels flash faster than a few per second | Fast events (hundreds per second) mapped straight to labels | Fold fast phases into one calm label; change visible text at most a couple of times a second |
