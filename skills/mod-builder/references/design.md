@@ -21,23 +21,24 @@ Choose per mod; several can combine (a glance below that opens detail above).
 - **Beside the prompt (`BesidePrompt`, 2.1.331+):** a very small meter or status glyph to the right of the input, in the terminal's fullscreen layout and the desktop Code tab. `Box`, `Text` and `Client` only (plus `Image` in the terminal), so nothing to press. Keep its width steady, return `next(e)` when `e.props.maxColumns` is too small, and don't make it the only place the information lives.
 - **`Pane`:** only when the content needs scrolling, inputs or more than a band's rows. Branch on `e.props.placement`: `dock` and `inline` get the full view, `widget` (a minimised pane on desktop, where clicks may not land) gets a glance, `full` (2.1.334+) is the whole window and only when the user asked for it. Treat anything else as `dock`.
 - **Right-click menu (`ContextMenu`, desktop):** an action on a message, link, selection or code block with no footprint on screen. Return a `Button` or `Link` per row, `next(e)` when nothing applies, and give terminal users a slash command for the same thing.
-- **A row of your own in the transcript (`$.ui.place`, drawn at `Placed`):** display only; Claude never reads it and `--resume` doesn't restore it. Check `isPlaced`.
+- **A row of your own in the transcript (`$.ui.place`, drawn at `Placed`, terminal, 2.1.314+):** display only; Claude never reads it and `--resume` doesn't restore it. Check `isPlaced`.
 - **Avoid:** a painted card with its own background, and anything that hides or replaces the engine's own controls.
 
 ### Every site
-From the 2.1.354 types ("raised on"); not each one has been checked on screen. New since 2.1.288 in *italics*.
+Where the [official docs](https://code.claude.com/docs/en/plugins/mods/reference#render-sites) list a site, this follows them; the rest come from the 2.1.354 types. New since 2.1.288 in *italics*.
 
 | Drawn on | Sites |
 |---|---|
-| Every surface (terminal, desktop, VS Code, mobile) | `UserMessage`, `AssistantMessage`, `ToolUse`, `ToolResult`, `ToolGroup`, `CommandOutput`, `AskUserQuestion`, `AbovePrompt`, `Pane`, *`AbovePromptList`*, *`AgentRow`*, *`Placed`* |
-| Terminal, desktop, VS Code | `Spinner` |
-| Terminal, desktop, mobile | `PromptHint` |
-| Terminal and desktop | `SessionMode`, *`BesidePrompt`*, *`BesidePromptList`*, *`CommandRow`* (slash menu) |
+| Terminal, desktop, VS Code | `UserMessage`, `AssistantMessage`, `ToolUse`, `ToolResult`, `ToolGroup`, `CommandOutput`, `AskUserQuestion`, `AbovePrompt`, `Pane`, `Spinner`, *`AbovePromptList`* |
+| Terminal and desktop | `SessionMode`, `PromptHint`, *`BesidePrompt`*, *`BesidePromptList`*, *`CommandRow`* (slash menu) |
 | Desktop and mobile | *`Backdrop`* (themes) |
 | Desktop only | *`ContextMenu`* |
-| Terminal only | `ToolProgress`, `TurnDuration`, `InfoNotice`, *`Ask`* (above a permission prompt), *`StatusLine`*, *`Placeholder`*, *`Welcome`*, *`CodeBlock`*, *`Underlay`*, *`UnderlayList`* |
+| Terminal and VS Code's Focus view | *`AgentRow`* |
+| Terminal only | *`Placed`*, `ToolProgress`, `TurnDuration`, `InfoNotice`, *`Ask`* (above a permission prompt), *`StatusLine`*, *`Placeholder`*, *`Welcome`*, *`CodeBlock`*, *`Underlay`*, *`UnderlayList`* |
 
-The band used to be terminal and desktop only. It now reaches VS Code and mobile too, so decide what it does there: draw, or `next(e)`.
+**Mobile is unsettled.** The types say most of these reach mobile, but the docs' table never lists it. Return something sensible for `e.surface === 'mobile'`, and don't promise it until you've seen it.
+
+The band used to be terminal and desktop only. It now reaches VS Code too, so decide what it does there: draw, or `next(e)`.
 
 ## No reflow
 Every jump is the layout changing under the user: a pill widening with its label, columns resizing as rows arrive, a full redraw when one job finishes.
