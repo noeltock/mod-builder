@@ -16,7 +16,7 @@ Mods are easy to make work and hard to make look like they belong. Ugly mods rep
 
 Grounded in a scan of 445 mod modules (224 that draw UI) from [awesome-claude-code-mods](https://github.com/karanb192/awesome-claude-code-mods) plus Anthropic's first-party mods, October 2026.
 
-Needs Claude Code 2.1.287 or later (mods on). Optional: Chrome or Chromium (`scripts/svg-check.sh`), `ffmpeg` (frames from screen recordings), `tmux` (driving a terminal session).
+Checked against Claude Code 2.1.354 (December 2026). Mods need 2.1.287 or later; 2.1.337 or later covers nearly everything here, and newer features carry their version. The API still moves, so when this skill and the types from `plugin-authoring` disagree, the types win. Optional: Chrome or Chromium (`scripts/svg-check.sh`), `ffmpeg` (frames from screen recordings), `tmux` (driving a terminal session).
 
 ## Defaults
 Each was a correction in a real build. Build to these without asking; depart only when the user asks, and say so.
@@ -33,6 +33,7 @@ Each was a correction in a real build. Build to these without asking; depart onl
 | Need | Go to |
 |---|---|
 | Event names, `$` methods, element props, types | Load the built-in **`plugin-authoring`** skill first, every time. It starts the hot-reload watch and names the folder to write to. |
+| Guides, a gallery of elements, troubleshooting | [Official mods docs](https://code.claude.com/docs/en/plugins/mods/overview) |
 | Colour, type, spacing, layout, motion | [references/design.md](references/design.md) |
 | Recipes: band, table, progress, ring, animated SVG, Client, Raster, triggers, guards, page detection, model fork | [references/patterns.md](references/patterns.md) |
 | A theme (colours, backdrop, sound) | `look.md` in `plugin-authoring`, then [design.md](references/design.md#themes-are-a-different-job) |

@@ -11,7 +11,7 @@
       "name": "mod-builder",
       "source": "./",
       "description": "A skill that designs, builds and verifies Claude Code mods that look native in the terminal and the desktop app.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "license": "MIT"
     }
   ]
