@@ -20,7 +20,7 @@ Needs Claude Code 2.1.287 or later (mods on). Optional: Chrome or Chromium (`scr
 
 ## Defaults
 Each was a correction in a real build. Build to these without asking; depart only when the user asks, and say so.
-- **Scoped.** Decide which sessions it shows in (one repo, by `package.json` name or git remote, or everywhere), which data (only what *this* session started or asked about) and which surfaces (terminal, desktop; headless draws nothing). Out of scope draws nothing, not an empty state.
+- **Scoped.** Decide which sessions it shows in (one repo, by `package.json` name or git remote, or everywhere), which data (only what *this* session started or asked about) and which surfaces (terminal, desktop, VS Code, mobile; headless draws nothing). Out of scope draws nothing, not an empty state.
 - **Placement fits the job; never displace the engine.** A glance under the prompt, an always-on bar above it, or detail above it on request ([design.md](references/design.md#placement)). Whatever opens grows upward without pushing the transcript.
 - **Nothing moves.** Fix the band's shape before data lands: columns sized for their longest possible value, fixed-length labels, loading rows in the loaded rows' cells, a batch landing together, no state write when nothing changed.
 - **No toasts.** A change shows in the row. Add a toast only for one event the user names.
@@ -42,7 +42,7 @@ Each was a correction in a real build. Build to these without asking; depart onl
 1. **Pin the job, trigger and scope in one sentence.** What the user sees, what makes it appear, where. It appears only with something to say. Confirm before building any auto-trigger.
 2. **Load `plugin-authoring`.** Check each prop against its `types/claude-code.d.ts` before using it. Never guess an API shape.
 3. **Read one exemplar** of the same shape ([exemplars.md](references/exemplars.md)), cloned to a scratch dir. Copy idioms, not code.
-4. **Design before code.** Copy [assets/mock-window.html](assets/mock-window.html) to a scratch folder and serve it: a dark desktop window with the three slots a mod draws in and bookmarkable state presets. Replace the placeholders, add a preset per state, send the user the `http://localhost` link. Every state shares one layout. Design the terminal version too: more compact, same information.
+4. **Design before code.** Copy [assets/mock-window.html](assets/mock-window.html) to a scratch folder and serve it: a dark desktop window with the three slots most mods draw in and bookmarkable state presets. Replace the placeholders, add a preset per state, send the user the `http://localhost` link. Every state shares one layout. Design the terminal version too: more compact, same information.
 5. **Build** in the folder `plugin-authoring` names, or a repo folder loaded with `--plugin-dir`. One module; state in `$.state` with a `types/index.d.ts` contract; anything that outlives the session in `$.store` or a file.
 6. **Verify, and say which checks ran:**
    - `claude plugin validate <dir>`.

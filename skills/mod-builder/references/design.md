@@ -10,7 +10,7 @@ Anthropic's own (`diff`, `next-steps`, Token Weather, Blast Radius, Replay Theat
 - **Your row only.** Since 2.1.323 `AbovePrompt` is asked once per mod: return your own row, or `next(e)` to draw nothing. Other mods' rows are stacked for you (`AbovePromptList` orders or hides them), so don't nest `await next(e)` in the band. Rows share one height limit, so stay short. Everywhere else (`SessionMode`, `ToolUse`, messages) there is one drawing: keep `await next(e)` in your tree or you erase what was there.
 - **Quiet controls.** `Button plain` (often `dimColor`), with `hotkey` digits for choices ("1/2/3, 0 dismiss" in next-steps). Two mods claiming one hotkey means it presses neither, so every action needs a clickable label too. The row's name is the link; no separate "Open" column.
 - **No product name on screen.** Not the mod's own name, not "Scores are…". Column headers or nothing.
-- **No toasts.** Changes show in the row: a mark changes colour, a count changes, "as of 14:02" goes dim.
+- **No toasts.** Changes show in the row: a mark changes colour, a count changes, "as of 14:02" goes dim. If the user names an event worth one, `$.ui.toast(text, { place: 'bar' })` (2.1.333+) is the quiet form, one line by the prompt with no mod name; `$.ui.notify` (2.1.295+) is a native notification for when they're away.
 - **Appear only when there is something to say.** next-steps hides while Claude works and when it has nothing; a survey (`e.props.hasSurvey`) always wins the band.
 
 ## Placement
@@ -18,8 +18,26 @@ Choose per mod; several can combine (a glance below that opens detail above).
 - **Under the prompt (`SessionMode`):** a glance. A few marks and a count in microcopy (`● ● ○ 5 need you`), drawn after `await next(e)` so the model/effort controls keep their place. The count can be the toggle on desktop; the terminal footer isn't clickable, so pair it with a slash command.
 - **Status bar above the prompt (`AbovePrompt`, always on):** one compact row of the numbers that matter while working in that context. Fine to leave up permanently when it's scoped to the right sessions and stays one row.
 - **Detail above the prompt (`AbovePrompt`, on request):** a table or list opened by a toggle or command, growing upward; the transcript must not jump.
-- **`Pane`:** only when the content needs scrolling, inputs or more than a band's rows.
+- **Beside the prompt (`BesidePrompt`, 2.1.331+):** a very small meter or status glyph to the right of the input, in the terminal's fullscreen layout and the desktop Code tab. `Box`, `Text` and `Client` only (plus `Image` in the terminal), so nothing to press. Keep its width steady, return `next(e)` when `e.props.maxColumns` is too small, and don't make it the only place the information lives.
+- **`Pane`:** only when the content needs scrolling, inputs or more than a band's rows. Branch on `e.props.placement`: `dock` and `inline` get the full view, `widget` (a minimised pane on desktop, where clicks may not land) gets a glance, `full` (2.1.334+) is the whole window and only when the user asked for it. Treat anything else as `dock`.
+- **Right-click menu (`ContextMenu`, desktop):** an action on a message, link, selection or code block with no footprint on screen. Return a `Button` or `Link` per row, `next(e)` when nothing applies, and give terminal users a slash command for the same thing.
+- **A row of your own in the transcript (`$.ui.place`, drawn at `Placed`):** display only; Claude never reads it and `--resume` doesn't restore it. Check `isPlaced`.
 - **Avoid:** a painted card with its own background, and anything that hides or replaces the engine's own controls.
+
+### Every site
+From the 2.1.354 types ("raised on"); not each one has been checked on screen. New since 2.1.288 in *italics*.
+
+| Drawn on | Sites |
+|---|---|
+| Every surface (terminal, desktop, VS Code, mobile) | `UserMessage`, `AssistantMessage`, `ToolUse`, `ToolResult`, `ToolGroup`, `CommandOutput`, `AskUserQuestion`, `AbovePrompt`, `Pane`, *`AbovePromptList`*, *`AgentRow`*, *`Placed`* |
+| Terminal, desktop, VS Code | `Spinner` |
+| Terminal, desktop, mobile | `PromptHint` |
+| Terminal and desktop | `SessionMode`, *`BesidePrompt`*, *`BesidePromptList`*, *`CommandRow`* (slash menu) |
+| Desktop and mobile | *`Backdrop`* (themes) |
+| Desktop only | *`ContextMenu`* |
+| Terminal only | `ToolProgress`, `TurnDuration`, `InfoNotice`, *`Ask`* (above a permission prompt), *`StatusLine`*, *`Placeholder`*, *`Welcome`*, *`CodeBlock`*, *`Underlay`*, *`UnderlayList`* |
+
+The band used to be terminal and desktop only. It now reaches VS Code and mobile too, so decide what it does there: draw, or `next(e)`.
 
 ## No reflow
 Every jump is the layout changing under the user: a pill widening with its label, columns resizing as rows arrive, a full redraw when one job finishes.
