@@ -89,18 +89,40 @@ export default function Band(props: Props, surface: ClientSurface<State>) {
 Pack `[codepoint, fg, bg]` triples as uint32 to base64; background `0x01000000` uses the terminal's own. Repaint in place with `$.ui.blit({ requestId, key, cells })` from a `$.clock.every` that runs only while something is moving; cancel it when idle.
 
 ## Triggers
-- **Slash command (preferred):** `$.command.register({ name, description, argumentHint })` in `session.start` (and on first prompt/tool call after a hot reload), answered by `on('command.run', { command }, …)` returning `{}` or `{ text }`. Local: no prompt reaches Claude, no warning. `immediate: true` lets it run mid-turn.
+- **Slash command (preferred):** `$.command.register({ name, description, argumentHint })` in `session.start` (it runs again after a reload, so nowhere else), answered by `on('command.run', { command }, …)` returning `{}` or `{ text }`. Local: no prompt reaches Claude, no warning. `immediate: true` lets it run mid-turn.
 - **Word trigger in a prompt:** possible, but swallowing the prompt (`{ drop }` or answering without `next`) always shows "A hook blocked your prompt". Only offer it with that trade-off stated; match only at the start of the message (`/^\s*word\b/i`), never mid-sentence.
 - **Observing, not triggering:** `tool.call` (observe after `await next(e)`), `turn.complete` (`e.answer`, main loop only: `!e.agentId`), `prompt.submit` (`e.text`). Remember candidates; act on an explicit trigger.
+- **The conversation changed:** `session.load` (2.1.333+: resume, clear, branch, rewind) is where to drop remembered rows, after `await next(e)`. `/clear` raises no `session.start`, so don't reset there. `session.state` (2.1.333+) says busy, waiting or idle; `session.stop` says the user pressed Stop.
+- **Starting a turn from a press:** `$.prompt.submit({ text, consent: 'Pressed Fix' })` (2.1.333+) counts as the user's own turn, once, and only from their press or command. Prefer `$.prompt.fill` when they should read it first.
+- **Suggesting while they type:** `prompt.autocomplete` (2.1.292+) adds rows to the typeahead. Taking one inserts text and runs nothing.
+
+## Guards
+A guard that throws or times out is skipped, so what it was guarding goes ahead. Say what happens instead:
+```ts
+on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
+  if (isForbidden(e.command)) return { deny: 'why, in words the user can act on' }
+  return next(e)
+}).catch(($, e, next) => (next.called ? next(e) : { deny: 'guard failed' }))
+```
+Judge before calling `next`. `claude plugin validate` lists each gating hook with or without its `.catch`.
+
+A mod's own `$.tool.call` and `$.mcp.call` raise **no permission prompt**, even under the user's ask rules (deny rules and organisation policy still apply). Anything that writes, sends or deletes through them waits for a press or command. Serve a tool the mod registers at `tool.run`, which runs after permission; `tool.call` runs before it.
 
 ## Finding "the page/project the user is working on" with no tokens
 - Edited files → routes by convention: `src/pages/x.tsx` → `/x`, `app/x/page.tsx` → `/x` (strip `(group)`), `routes/x/+page.svelte` → `/x`; skip `_` and `[dynamic]` files.
 - Paths and URLs mentioned in replies and prompts (`` `/pricing` ``, full `https://…`).
+- The repo itself: `$.vcs.detect({ path })` gives root, branch, default branch and remote, so scoping needs no git commands. `$.vcs.diff` includes changes this session didn't make, so it doesn't replace tracking edits.
 - The project's dev server: `lsof -nP -iTCP -sTCP:LISTEN -Fpn`, then `lsof -a -p <pids> -d cwd -Fpn`; the port whose process cwd is inside `$.session.cwd()`.
 - Rank: edited this session, then mentioned, newest first; let a hint word narrow the pool, then fall back to matching project routes.
 
 ## Model calls that earn their keep
-`$.model.fork({ prompt })` asks one tool-less question over the session's own transcript with the prompt cache (next-steps: "predict the next 3 prompts, JSON only"). Run it detached after `turn.complete`, never blocking the turn. Clean output before display: strip ANSI escapes, control, format and private-use characters (Unicode categories), refuse tag characters, cap length by code point. `$.prompt.fill` / `$.prompt.suggest` put text in the composer without submitting.
+`$.model.fork({ prompt })` asks one tool-less question over the session's own transcript with the prompt cache (next-steps: "predict the next 3 prompts, JSON only"). Run it detached after `turn.complete`, never blocking the turn. Leave `effort` out unless you've checked the cost: on some models a level different from the session's rewrites the whole cache. Clean output before display: strip ANSI escapes, control, format and private-use characters (Unicode categories), refuse tag characters, cap length by code point. `$.prompt.fill` / `$.prompt.suggest` put text in the composer without submitting.
 
 ## State and persistence
-`atom(ref, initial)` + `read`/`update`, declared in `types/index.d.ts` under `interface PluginState { '<mod>': {...} }`. A read during render subscribes the drawing, so writes redraw without `invalidate`. `$.state` survives hot reloads (module variables don't); `$.store` survives sessions; a JSONL file under `~/.claude/<mod>/` is for other tools.
+`atom(ref, initial)` + `read`/`update`, declared in `types/index.d.ts` under `interface PluginState { '<mod>': {...} }`. A read during render subscribes the drawing, so writes redraw without `invalidate`. Pick the shortest life that works:
+- `$.state`: survives a reload (module variables and timers don't). Give an atom a `shape` tag and change it when the fields change, or new code reads old values.
+- `$.state.set(…, { lasts: 'transcript' })` (2.1.333+): also survives resume, fork, rewind and compaction, not `/clear`. Claude can read it, so no secrets.
+- `$.store`: survives sessions, and every session shares it. Pass `ifVersion` when two could write at once (2.1.333+).
+- A JSONL file under `~/.claude/<mod>/`: for other tools to read.
+
+Work that must finish when `claude -p` exits goes through `$.session.waitUntil(promise, { label })`; all mods share 30 seconds, and a running `$.model.fork` is cut anyway. For a watcher, hold one child open with `$.process.open` (2.1.336+) rather than polling.
