@@ -46,12 +46,17 @@ Each was a correction in a real build. Build to these without asking; depart onl
 4. **Design before code.** Copy [assets/mock-window.html](assets/mock-window.html) to a scratch folder and serve it: a dark desktop window with the three slots most mods draw in and bookmarkable state presets. Replace the placeholders, add a preset per state, send the user the `http://localhost` link. Every state shares one layout. Design the terminal version too: more compact, same information.
 5. **Build** in the folder `plugin-authoring` names, or a repo folder loaded with `--plugin-dir`. One module; state in `$.state` with a `types/index.d.ts` contract; anything that outlives the session in `$.store` or a file.
 6. **Verify, and say which checks ran:**
-   - `claude plugin validate <dir>`.
-   - `claude plugin test <dir>`: one test per visible state (hidden, collapsed, expanded, running, error) on `terminal` and `desktop`, plus a regression test per reported bug.
+   - `claude plugin validate <dir>`: also type-checks the module and tests (2.1.323+). Clear every warning about the code; `--strict` also fails on listing details such as a missing author.
+   - `claude plugin test <dir>`: one test per visible state (hidden, collapsed, expanded, running, error), looped over every surface the mod claims (`terminal`, `desktop`, `vscode`, `mobile`), plus a regression test per reported bug.
    - Render every SVG with `scripts/svg-check.sh` and look at the PNG. Tests prove the tree validates, not that it looks right.
    - Never claim the desktop look is right without the user's screenshot or your own render. For a screen recording, pull frames (`ffmpeg -i rec.mp4 -vf fps=10 f%04d.png`) and check each transition for jumps and flashes.
-   - After edits, `/reload-plugins`; desktop may need a new session.
-7. **Ship.** Repo with `.claude-plugin/marketplace.json`; install with `/plugin marketplace add <owner/repo>` then `/plugin install <name>@<marketplace>`. A short README: what it does, triggers, commands, known issues. Resolve machine paths from `PATH`.
+   - After edits, `/reload-plugins`; for desktop see [gotchas.md](references/gotchas.md#lifecycle).
+7. **Ship.** Ask whether the repo is public or private before creating it, and check the files for keys first.
+   - `.claude-plugin/marketplace.json` beside `plugin.json`, one entry with `"source": "./"`.
+   - `"engines": { "claude-code": ">=<version you tested>" }` in `plugin.json`, so older builds (from 2.1.323) skip it rather than break.
+   - One-line install: `/plugin install <name> --marketplace <owner>/<repo>`. The desktop app has no `/plugin`: it's + beside the prompt, Plugins, Add marketplace.
+   - A short README: what it does, install line, triggers, commands, known issues. Resolve machine paths from `PATH`.
+   - Optional: Anthropic's plugin directory. Check with `claude plugin validate <dir> --profile directory --strict` first.
 
 ## Key principles
 - **Native beats clever.** Theme keys, `dimColor` and `weight`, no painted backgrounds. In the band draw only your own row; at every other site keep what was there (`await next(e)`). If it looks injected, it is wrong.

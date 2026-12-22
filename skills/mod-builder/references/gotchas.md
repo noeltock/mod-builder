@@ -29,26 +29,30 @@ Observed on 2.1.287/288 and not re-tested since; the 2.1.354 docs neither confir
 | Labels flash faster than a few per second | Fast events (hundreds per second) mapped straight to labels | Fold fast phases into one calm label; change visible text at most a couple of times a second |
 | Row duplicated or stale error rows | Showing every run | Latest run per key; hide failures older than the retry window |
 | Band shows a run from another host for the same path | Matching history by path across hosts | Match exact URLs; treat paths only as candidates |
-| Toast reads "mymod: mymod: …" | The engine prefixes the mod name | Don't prefix toasts |
+| Toast reads "mymod: mymod: …" | The engine prefixes the mod name, except with `place: 'bar'` | Don't prefix toasts |
 | "A hook blocked your prompt" notice | Any swallowed prompt (`{ drop }` or answering without `next`) | Use a slash command; if a word trigger stays, give the drop a reason |
 
 ## Lifecycle
 | Symptom | Cause | Fix |
 |---|---|---|
-| Mod doesn't load, or `claude plugin test` says hooks modules are turned off | Claude Code older than 2.1.287, or a cached rollout value | Update; run `claude -p ok` once online, then retest. Check with `claude -p ok --debug` → "hooks module <name> loaded" |
+| Mod doesn't load, or `claude plugin test` says hooks modules are turned off | Usually an old build: stale saved settings caused this until 2.1.290. Otherwise an event name this build doesn't know (it refuses the whole module), or an organisation policy that turns mods off | Update, then check with `claude -p ok --debug` → "hooks module <name> loaded" |
+| Mod does nothing in the desktop app | WSL sessions load no plugins, and SSH sessions don't load ones installed on your own machine | Use a local session; `/status` shows which Claude Code version the app runs |
+| Drawing flashes, or a hook is skipped under load | Slow work inside `ui.render`. Mod code runs without a JIT since 2.1.339, and a hook over its time budget is skipped | Do the work in another event, keep the result in `$.state`, only read it while drawing |
 | A poller runs in `claude -p`, or draws nothing on desktop | The desktop also starts with `isInteractive: false` and attaches later | Start background work when `e.isInteractive` or on `session.attach`, behind a run-once flag (the field is `isInteractive`, not `interactive`) |
-| Desktop shows old code | Desktop sessions don't hot-reload dir plugins reliably | Start a new session after edits |
+| Desktop shows old code | A desktop session watches a dev folder only when told to | In the `env` block of `~/.claude/settings.json` (ask the user first): `CLAUDE_CODE_PLUGIN_DIRS=<absolute path>` and `CLAUDE_CODE_PLUGIN_DIR_WATCH=1`, then a new session. Documented in 2.1.354, not tried here; a new session after each edit still works |
 | Dev-server detection picks the wrong port | Claude Code and headless browsers also listen from the project folder | Skip browser processes by command line, probe each candidate with `curl --max-time 2` for `text/html` 2xx/3xx, prefer preview/start/serve processes |
 | A slash command treats a word as a URL (`https://pricing`) | Bare words parsed as hosts | Only `x.y`, `host:port` or dev hosts are URLs; words are hints |
 
 ## Tests
 | Symptom | Cause | Fix |
 |---|---|---|
-| "no implementation for ui.render" | The hook returned `next(e)` (nothing beneath in tests) or threw | `.catch(() => null)` around `next(e)`; assert hidden states by expecting that error |
+| How to assert a hidden state | `next(e)` in `ui.render` now answers a stand-in for the engine's drawing (older kits threw "no implementation") | `expect(await ui.keepsBeneath()).toBe(true)`; drop any `.catch(() => null)` around `next(e)` |
+| `findAll({ type: 'Progress' })` finds nothing | The kit shows `Progress` as Box and Text on terminal, desktop and VS Code, and as `Progress` only on mobile | Find it by its label text |
+| An exact-tree assertion fails after updating | Roots carry `part: { plugin }` since 2.1.299 | Include it, or assert on what's inside |
 | Hook throws in collapsed view only | Reaching into an element's `props.children` | Build rows as data, draw with one function |
-| Tests wrote real rows to `~/.claude/<mod>/` or ran real tools | No `mock.env` HOME and no `process.run` stub | Every test: `mock.env(on, { HOME: '/tmp/<mod>-test' })` plus a `process.run` stub |
-| Desktop Svg has no `key` in tests | Desktop drops `key` on Svg | Find it by content (`findAll({ type: 'Svg' })` + source match) |
-| "no implementation for tool.call" | The test kit route didn't take a plain stub | Test the logic as a pure function and say so |
+| "no implementation for fs.write" (or `process.run`, `command.register`…) | Nothing real sits under a test, so every `$` call the mod makes needs a stand-in | `mock.env`, `mock.store`, `mock.clock`, or a stub: `on('process.run', () => ({ value: { exitCode: 0, stdout: '', stderr: '' } }))` |
+| Svg has no `key` in tests | Desktop, VS Code and mobile drop `key` on Svg | Find it by content (`findAll({ type: 'Svg' })` + source match) |
+| "no implementation for tool.call" | Same cause | `on('tool.call', () => ({ result: {} }))` |
 | Asserting `module: './x.tsx'` gets `hooks/x.tsx` | Client module paths resolve relative to the plugin | `toContain('x.tsx')` |
 
 ## Verification habits
