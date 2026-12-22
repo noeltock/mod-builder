@@ -4,7 +4,7 @@ Getting a Claude Code mod to work takes an afternoon. Getting it to look like it
 
 ![The main places a mod can draw in Claude Code, numbered and named](docs/anatomy.png)
 
-Those are the main places a mod can draw, with the names you'll actually type in code. The list has doubled since I made that image (beside the prompt, the right-click menu, your own transcript rows), and the full table is in [`references/design.md`](skills/mod-builder/references/design.md#every-site). Half the battle is picking the right one: a count beside the model picker is a glance, a band above the prompt is a status bar, a pane is a whole dashboard. The skill makes that call with you before anything gets built.
+Those are the main places a mod can draw, with the names you'll actually type in code. The list has doubled since October, and the full table, terminal-only ones included, is in [`references/design.md`](skills/mod-builder/references/design.md#every-site). Half the battle is picking the right one: a count beside the model picker is a glance, a band above the prompt is a status bar, a pane is a whole dashboard. The skill makes that call with you before anything gets built.
 
 When I went through the awesome-claude-code-mods list in early October there were 445 mods, 224 of which draw something. I read Anthropic's own too, wrote down what the good ones do differently, and turned every regression I hit building mine into a rule or a test. There were quite a few.
 

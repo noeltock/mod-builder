@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Where a Claude Code mod can draw</title>
+<!-- Source of anatomy.png. After editing, run docs/render-anatomy.sh. -->
+<style>
+:root{color-scheme:dark;--bg:#0d0d0d;--page:#151515;--panel:#212121;--composer:#20201f;--line:#2a2a29;--line2:#363635;--ink:#f0efec;--soft:#c2c1b7;--muted:#898782;--pin:#d97757;--good:#1d9e75}
+*{box-sizing:border-box}
+body{margin:0;width:1192px;padding:24px;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+code,.m{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.92em}
+i{font-style:normal;color:var(--muted)}
+.pin{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--pin);color:#fff;font:600 12px/1 -apple-system,sans-serif;flex:none}
+.win{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--page);padding:72px 0 18px}
+.dots{position:absolute;left:14px;top:16px;display:flex;gap:8px}.dots b{width:12px;height:12px;border-radius:50%;background:#3a3a38}
+.col{position:relative;width:680px;margin:0 auto}
+.r{position:relative;margin-bottom:12px}
+.r>.pin{position:absolute;left:-34px;top:0}
+.bubble{width:max-content;margin-left:auto;background:#262626;border-radius:12px;padding:10px 16px}
+.r .up{left:auto;right:calc(100% + 12px);top:10px}
+.tool{display:flex;gap:10px;align-items:center}.dot{width:6px;height:6px;border-radius:50%;background:#5c9a6f}
+.out{margin-left:16px;border-left:2px solid var(--line2);padding:6px 14px;color:var(--muted)}
+mark{background:#3b4a63;color:inherit;border-radius:2px;padding:1px 0}
+.menu{position:absolute;left:380px;top:34px;width:214px;background:#2a2a29;border:1px solid #3d3d3b;border-radius:10px;padding:5px;box-shadow:0 10px 28px #000a;font-size:14px}
+.menu div{padding:4px 10px;border-radius:6px}.menu .mine{background:#3a3a38}.menu hr{border:0;border-top:1px solid #3d3d3b;margin:4px 6px}
+.menu .pin{position:absolute;right:-11px;bottom:11px}
+.pane{border:1px solid var(--line);border-radius:12px;padding:12px 22px}
+.pane p{margin:0;display:flex;justify-content:space-between;line-height:25px}
+.band{background:var(--panel);border-radius:12px;padding:12px 22px;display:flex;justify-content:space-between;align-items:center}
+.band span{display:flex;gap:7px;align-items:center}
+.ring{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--good)}
+.box{border:1px solid var(--line2);background:var(--composer);border-radius:12px;padding:13px 20px;color:var(--muted);display:flex;justify-content:space-between}
+.beside{position:absolute;left:calc(100% + 18px);top:50%;transform:translateY(-50%);display:flex;gap:10px;align-items:center;white-space:nowrap}
+.foot{display:flex;justify-content:space-between;padding:0 8px;color:var(--soft)}.foot span{display:flex;gap:16px;align-items:center}.foot small{font-size:inherit;display:flex;gap:7px;align-items:center;color:var(--muted)}
+.toast{position:absolute;right:20px;top:18px;background:#262625;border:1px solid var(--line2);border-radius:10px;padding:8px 14px;font-size:14px;line-height:1.4;box-shadow:0 8px 22px #0008}
+.toast .pin{position:absolute;left:-34px;top:16px}
+.key{display:grid;grid-template-columns:1fr 1fr;gap:16px 40px;grid-auto-flow:column;grid-template-rows:repeat(6,auto);margin:26px 4px 22px}
+.key>div{display:flex;gap:12px}.key b{display:block;font:600 14px/22px "SF Mono",Menlo,monospace}.key p{margin:2px 0 0;font-size:14.5px;color:var(--soft)}
+.new{font:600 11px/1 -apple-system,sans-serif;color:var(--pin);margin-left:8px}
+footer{border-top:1px solid var(--line);margin:0 4px;padding-top:16px;color:var(--muted);font-size:14px;line-height:1.65}footer strong{color:var(--soft)}footer code{color:var(--soft)}footer p{margin:0 0 4px}
+</style>
+<div class="win">
+  <div class="dots"><b></b><b></b><b></b></div>
+  <div class="toast"><span class="pin">11</span><i>deploy-weather</i><br>Preview deployed</div>
+  <div class="col">
+    <div class="r"><div class="bubble" style="position:relative"><span class="pin up" style="position:absolute">1</span>Fix the pricing table on mobile and ship a preview.</div></div>
+    <div class="r" style="margin-bottom:4px"><span class="pin">2</span><div class="tool"><span class="dot"></span><span>Edit</span><i>src/pages/pricing.tsx</i><i class="m">3rd edit</i></div></div>
+    <div class="r" style="margin-bottom:4px"><div class="tool"><span class="dot"></span><span>Bash</span><i>vercel deploy --prebuilt</i><i class="m">41s</i></div></div>
+    <div class="r"><span class="pin" style="top:8px">3</span><div class="out m">Using token VERCEL_TOKEN=••••••••••••<br>Preview: pricing-fix-git-hm.vercel.app</div></div>
+    <div class="r"><span class="pin">4</span>The table now stacks below 640px and the plan names no longer wrap. The <mark>preview is live</mark>, so the vitals above are from the real build.
+      <div class="menu"><div>Copy</div><hr><div class="mine">Score this page<br><i style="font-size:12.5px">/pricing</i></div><span class="pin">5</span></div>
+    </div>
+    <div class="r" style="margin-bottom:62px"><span class="pin">6</span><span style="color:var(--pin)">◐</span>&nbsp; Scoring the preview <i>· mobile 2 of 3 runs · 18s</i></div>
+    <div class="r"><span class="pin" style="top:12px">7</span><div class="pane">
+      <p><strong>Agents</strong><i>3</i></p><p><span>main <i>Opus · high</i></span><i>working</i></p><p><span><i>├</i> explore <i>Haiku</i></span><i>done 14s</i></p><p><span><i>└</i> qa-runner <i>Sonnet</i></span><i>queued</i></p></div></div>
+    <div class="r"><span class="pin" style="top:13px">8</span><div class="band"><span>/pricing</span><span><b class="ring"></b>92 <i>Perf</i></span><span><b class="ring"></b>100 <i>A11y</i></span><span>1.8s <i>LCP</i></span><span>0.02 <i>CLS</i></span><i>2m</i></div></div>
+    <div class="r"><div class="box"><span>Type / for commands</span><span>↵</span></div><div class="beside"><i class="m">▂▅▇ 68%</i><span class="pin">9</span></div></div>
+    <div class="foot"><span>+ &nbsp;Auto</span><span><small><span class="pin">10</span><b class="dot" style="background:var(--good)"></b>cache warm</small>Opus 5.6 <span>High</span></span></div>
+  </div>
+</div>
+<div class="key">
+  <div><span class="pin">1</span><div><b>UserMessage</b><p>Your prompt in the transcript. <i>A prompt rail, redaction for demos.</i></p></div></div>
+  <div><span class="pin">2</span><div><b>ToolUse · ToolGroup</b><p>Each tool row, or a folded run of them. <i>Time taken, churn, risk.</i></p></div></div>
+  <div><span class="pin">3</span><div><b>ToolResult</b><p>The output under a tool row. <i>Mask secrets on screen, fold noise. Drawing only: Claude still read the original.</i></p></div></div>
+  <div><span class="pin">4</span><div><b>AssistantMessage</b><p>Each text block of Claude's reply. <i>Render diagrams, link terms, add a footer.</i></p></div></div>
+  <div><span class="pin">5</span><div><b>ContextMenu<span class="new">New</span></b><p>Rows in the right-click menu. Desktop only. <i>Act on a message, link, selection or code block.</i></p></div></div>
+  <div><span class="pin">6</span><div><b>Spinner</b><p>The working line: word, suffix, or your own drawing. <i>Real progress.</i></p></div></div>
+  <div><span class="pin">7</span><div><b>Pane</b><p>A framed panel the mod opens: above the prompt, docked, minimised or full window. <i>Trees, dashboards, inputs.</i></p></div></div>
+  <div><span class="pin">8</span><div><b>AbovePrompt</b><p>The band above the input, one row per mod. <i>Status bars, offers, tables that expand.</i></p></div></div>
+  <div><span class="pin">9</span><div><b>BesidePrompt<span class="new">New</span></b><p>A small cell to the right of the input. Nothing to press. <i>A meter, a status mark.</i></p></div></div>
+  <div><span class="pin">10</span><div><b>SessionMode</b><p>Dim labels at the right of the prompt footer. <i>A glance: cache state, a job count, a mode.</i></p></div></div>
+  <div><span class="pin">11</span><div><b>$.ui.toast</b><p>A small box under the mod's name, gone after 4s. <i>One named event at most.</i></p></div></div>
+</div>
+<footer>
+  <p><strong>Not shown:</strong> <code>PromptHint</code>, <code>CommandRow</code> (slash menu), <code>Backdrop</code> (themes), <code>CommandOutput</code>, <code>AskUserQuestion</code>, <code>$.ui.status</code>.</p>
+  <p><strong>Terminal only:</strong> <code>Placed</code> (your own transcript row), <code>Ask</code> (above a permission prompt), <code>StatusLine</code>, <code>Placeholder</code>, <code>Welcome</code>, <code>CodeBlock</code>, <code>Underlay</code>, <code>TurnDuration</code>, <code>ToolProgress</code>, <code>InfoNotice</code>.</p>
+  <p><strong>No UI at all:</strong> guard or rewrite tool calls, rewrite prompts, add slash commands, register tools Claude can call.</p>
+</footer>
+</html>
